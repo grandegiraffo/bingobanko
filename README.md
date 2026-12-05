@@ -76,6 +76,12 @@ pnpm lint
 
 # Lint and auto-fix
 pnpm lint:fix
+
+# Check dependencies against known advisories. Fails on any severity; CI runs it on every PR.
+pnpm audit
+
+# Pre-commit gate: type-check, lint, format, test:run, then audit.
+pnpm check
 ```
 
 ### Deploying to Cloudflare Workers

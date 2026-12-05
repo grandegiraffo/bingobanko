@@ -6,7 +6,8 @@ Additional conventions live in [`.github/copilot-instructions.md`](.github/copil
 ## Commands
 
 ```bash
-pnpm check                          # THE gate: type-check → lint → format → test:run
+pnpm check                          # THE gate: type-check → lint → format → test:run → audit
+pnpm audit                          # any severity fails; also a CI job on every PR
 pnpm test:run                       # one-shot tests (plain `pnpm test` is vitest WATCH mode — never use in an agent session)
 pnpm test:run src/i18n.spec.ts      # single file
 pnpm test:run -t 'should mount'     # single test by name
@@ -17,7 +18,7 @@ pnpm deploy                         # wrangler deploy --config wrangler.jsonc
 pnpm versions:upload                # Cloudflare Workers Builds deploy command (never `pnpm dlx wrangler`)
 ```
 
-Run `pnpm check` before committing. CI (`.github/workflows/build.yml`, **pull requests only**) runs `lint → format → build → test:coverage` with `pnpm install --frozen-lockfile`.
+Run `pnpm check` before committing. CI (`.github/workflows/build.yml`, on PRs and pushes to `main`; a newer run on the same ref cancels the older one) runs `lint → format → build → test:coverage` with `pnpm install --frozen-lockfile`. A separate `audit` job runs `pnpm audit` (no `--prod` or `--audit-level`, same as `pnpm check`) on PRs only, so a new advisory fails every open PR until an `overrides` entry in `pnpm-workspace.yaml` or an update fixes it.
 
 Dependency update PRs come from Renovate (`renovate.json`, extends `config:recommended`). Dependabot is not used; don't add a `.github/dependabot.yml`.
 
