@@ -183,14 +183,7 @@ settings:
 
 overrides:
   glob: latest
-  minimatch: ^11.0.1
-  flatted: ^3.4.2
-  esbuild@<0.28.1: '>=0.28.1'
-  brace-expansion@<=5.0.7: ^5.0.8
-  undici@>=7.0.0 <7.29.0: ^7.29.0
-  nanoid@<3.3.18: ^3.3.18
-  undici@>=7.28.0 <7.29.1: ^7.29.1
-  ws@>=8.0.0 <8.23.0: ^8.23.0
+  minimatch: ^11.0.8
 
 importers:
 
@@ -1425,8 +1418,8 @@ packages:
   flat-cache@6.1.23:
     resolution: {integrity: sha512-f++BY9pTk+983xK1FLzlLpmM0i0z+jHmx3QESGkURMXujQZz1k5wzwX6hjnQ8goaD0B+sYnDK1yZ6MTyZfUaqA==}
 
-  flatted@3.6.1:
-    resolution: {integrity: sha512-y+dSAAo8rcx1/R6Z3XbZkNN2bou7nx+EhemVqSpklBZdLCxJbtCG4WnuGXrDanpFht8umbN0+4BLlf8wtDoLhg==}
+  flatted@3.5.1:
+    resolution: {integrity: sha512-qzp88St5qssOkS6hnWEvsFqE6SGoQtamMc6ghNo2s2idGn3rvHl/mdmLKQr5egZeVcqHfVCXtPoY+DP0flzPTg==}
 
   form-data-encoder@1.7.2:
     resolution: {integrity: sha512-qfqtYan3rxrnCk1VYaA4H+Ms9xdpPqvLZa6xmMgFvhO32x7/3J/ExcTd6qpxM0vH2GdMI+poehyBZvqfMTto8A==}
@@ -1904,7 +1897,7 @@ packages:
     peerDependencies:
       '@types/node': ^20.19.0 || >=22.12.0
       '@vitejs/devtools': ^0.7.1 || ^0.8.0
-      esbuild: '>=0.28.1'
+      esbuild: ^0.27.0 || ^0.28.0
       jiti: '>=1.21.0'
       less: ^4.0.0
       sass: ^1.70.0
@@ -2701,7 +2694,7 @@ snapshots:
     dependencies:
       '@vitest/utils': 5.1.2
       fflate: 0.8.3
-      flatted: 3.6.1
+      flatted: 3.5.1
       pathe: 2.0.3
       sirv: 3.0.2
       tinyrainbow: 3.2.0
@@ -3114,10 +3107,10 @@ snapshots:
   flat-cache@6.1.23:
     dependencies:
       cacheable: 2.5.0
-      flatted: 3.6.1
+      flatted: 3.5.1
       hookified: 1.15.1
 
-  flatted@3.6.1: {}
+  flatted@3.5.1: {}
 
   form-data-encoder@1.7.2: {}
 
