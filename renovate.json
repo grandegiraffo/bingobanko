@@ -5,17 +5,11 @@
   "labels": ["dependencies"],
   "semanticCommits": "disabled",
   "rangeStrategy": "bump",
-  "minimumReleaseAge": "1441 minutes",
+  "minimumReleaseAge": "2881 minutes",
   "packageRules": [
     {
       "description": "Same exemptions as minimumReleaseAgeExclude in pnpm-workspace.yaml.",
-      "matchPackageNames": [
-        "@cloudflare/workers-types",
-        "@cloudflare/workerd-*",
-        "miniflare",
-        "wrangler",
-        "workerd"
-      ],
+      "matchPackageNames": ["@cloudflare/*", "miniflare", "wrangler", "workerd"],
       "minimumReleaseAge": null
     },
     {
