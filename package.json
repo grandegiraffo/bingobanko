@@ -23,7 +23,7 @@
     "test:run": "vitest run",
     "test:ui": "vitest --ui",
     "test:coverage": "vitest run --coverage",
-    "check": "pnpm type-check && pnpm lint && pnpm format && pnpm test:run"
+    "check": "pnpm type-check && pnpm lint && pnpm format && pnpm test:run && pnpm audit"
   },
   "dependencies": {
     "@hugeicons/core-free-icons": "^4.4.0",
