@@ -14,30 +14,35 @@ pnpm test:run -t 'should mount'     # single test by name
 pnpm type-check                     # vue-tsc (tsconfig.app) + tsc (tsconfig.node)
 pnpm lint:fix                       # auto-fix eslint errors
 pnpm format:fix                     # auto-fix prettier formatting errors
-pnpm deploy                         # wrangler deploy --config wrangler.jsonc
-pnpm versions:upload                # Cloudflare Workers Builds deploy command (never `pnpm dlx wrangler`)
+pnpm build                          # type-check, then vite build into dist/
+pnpm run deploy                     # wrangler deploy --config wrangler.jsonc (`run` is required: bare `pnpm deploy` is pnpm's built-in workspace deploy)
+pnpm wrangler:preview               # wrangler preview (Workers Builds preview command)
 ```
 
-Run `pnpm check` before committing. CI (`.github/workflows/build.yml`, on PRs and pushes to `main`; a newer run on the same ref cancels the older one) runs `lint → format → build → test:coverage` with `pnpm install --frozen-lockfile`. A separate `audit` job runs `pnpm audit` (no `--prod` or `--audit-level`, same as `pnpm check`) on PRs only, so a new advisory fails every open PR until an `overrides` entry in `pnpm-workspace.yaml` or an update fixes it.
+Cloudflare Workers Builds (configured in the dashboard, not the repo) deploys from Git with root directory `/` and build command `pnpm build`. Pushes to `main` run the deploy command `pnpm run deploy`; other branches run the preview command `pnpm wrangler:preview`. Renaming or removing the `build`, `deploy`, or `wrangler:preview` scripts breaks those builds until the dashboard is updated too.
 
-Dependency update PRs come from Renovate (`renovate.json`, extends `config:recommended`). Dependabot is not used; don't add a `.github/dependabot.yml`.
+Run `pnpm check` before committing. CI (`.github/workflows/build.yml`, on PRs and pushes to `main`; a newer run on the same ref cancels the older one) runs `lint → format → build → test:coverage` with `pnpm install --frozen-lockfile` (`build` includes `type-check`). Actions are pinned to a commit SHA with a `# vX.Y.Z` comment. A separate `audit` job runs `pnpm audit` (no `--prod` or `--audit-level`, same as `pnpm check`) on PRs only, so a new advisory fails every open PR until an `overrides` entry in `pnpm-workspace.yaml` or an update fixes it.
 
-Node (version see `.nvmrc`), pnpm (version see `package.json` -> `packageManager`). Both pinned; mismatches break installs.
+Version updates come from Renovate (`renovate.json`: `config:recommended`, weekly schedule, `rangeStrategy: bump`). It groups minor/patch npm + `.nvmrc` updates into one "Update npm dependencies" PR and GitHub Actions into another, both automerged once CI passes. Its `minimumReleaseAge` and exemptions mirror `pnpm-workspace.yaml`, so change both together (`src/test/renovate.spec.ts` checks). It does not touch TypeScript majors (held on 6.x until vue-tsc/typescript-eslint support TS 7), Node/`@types/node` majors, or `pnpm-workspace.yaml` `overrides`. Those are updated by hand.
+
+Dependabot **security updates** are still enabled in the repo settings and open their own `Bump <pkg>` PRs for advisories. There is no `.github/dependabot.yml`; don't add one, since Renovate owns version updates.
+
+Node is pinned in `.nvmrc` and `package.json` → `engines.node`; pnpm is pinned in `package.json` → `packageManager`. Mismatches break installs. A Node major bump (LTS lines only) changes `.nvmrc`, `engines.node`, `@types/node`, and the `@tsconfig/nodeNN` base of `tsconfig.node.json` together (`src/test/node-version.spec.ts` checks).
 
 ## Toolchain quirks
 
-- **`pnpm-workspace.yaml` exists but this is NOT a monorepo** (no `packages:`). It carries `minimumReleaseAge: 2881` — packages published in the last ~48h are refused by the installer (Cloudflare/wrangler packages are exempt) — plus security `overrides`. Adding a freshly published dependency will fail install; that is expected, not a bug.
-- **Do not use `pnpm dlx` for wrangler in Cloudflare Workers Builds**: `dlx` installs outside the workspace, so `allowBuilds` in `pnpm-workspace.yaml` does not apply and pnpm 12 fails with `ERR_PNPM_IGNORED_BUILDS` (esbuild, workerd). Use the pinned devDependency via `pnpm versions:upload`.
+- **`pnpm-workspace.yaml` exists but this is NOT a monorepo** (no `packages:`). It carries `minimumReleaseAge: 2881` (minutes): packages published in the last ~48h are refused by the installer, except those in `minimumReleaseAgeExclude` (`@cloudflare/*`, `miniflare`, `wrangler`, `workerd`). It also holds `allowBuilds`, `allowedDeprecatedVersions`, and security `overrides`. Adding a freshly published dependency will fail install; that is expected, not a bug.
+- **Do not use `pnpm dlx` for wrangler in Cloudflare Workers Builds**: `dlx` installs outside the workspace, so `allowBuilds` in `pnpm-workspace.yaml` does not apply and pnpm 12 fails with `ERR_PNPM_IGNORED_BUILDS` (esbuild, workerd). Use the pinned devDependency through a package script or `pnpm exec wrangler …`.
 - **Vitest config lives inside `vite.config.ts`** (`test: { globals: true, environment: 'happy-dom' }`). There is no `vitest.config.ts`.
 - **ESLint config is TypeScript** (`eslint.config.ts`, flat config, loaded via jiti) and uses `recommendedTypeChecked` with `projectService` — new files must be covered by a tsconfig or linting errors out.
-- Two TS projects: `tsconfig.app.json` (`src/**`, owns the `@/*` path alias) and `tsconfig.node.json` (`vite.config.ts`, `eslint.config.ts` only). Shared options in `tsconfig.base.json` (`strict`, `noUnusedLocals`, `noUnusedParameters`).
+- Two TS projects: `tsconfig.app.json` (`src/**`, owns the `@/*` path alias, extends `tsconfig.base.json` with `strict`, `noUnusedLocals`, `noUnusedParameters`) and `tsconfig.node.json` (`vite.config.ts`, `eslint.config.ts` only, extends `@tsconfig/node26`, not the base).
 - Vite `base` comes from the `BASE_PATH` env var, default `/`.
 - Prettier: single quotes, semicolons, `printWidth: 100`, `trailingComma: all`.
 
 ## Architecture
 
 - `src/main.ts` → `App.vue` → `src/components/bingo-game.vue` (~650 lines; the whole game lives here). Styles in `src/components/bingo-game.css` + `src/style.css`. Plain CSS, no framework.
-- `src/worker.ts` is the Cloudflare Workers entry (`wrangler.jsonc` → `main`): serves `./dist` via the `ASSETS` binding with SPA fallback, adds `/health`, and sets cache headers (`/assets/*` immutable, HTML `no-cache`). Deploy requires a fresh `dist/`, so run `pnpm build` before `pnpm deploy`.
+- `src/worker.ts` is the Cloudflare Workers entry (`wrangler.jsonc` → `main`), tested in `src/worker.spec.ts`. It serves `./dist` via the `ASSETS` binding with **no SPA fallback** (there is no client-side router, so unknown paths return a real 404). It allows only `GET`/`HEAD` (anything else gets `405`), adds `/health`, and serves `favicon.svg` for `/favicon.ico`. Cache headers: `/assets/*` immutable, HTML `no-cache`, 404s `max-age=7200`. Deploy requires a fresh `dist/`, so run `pnpm build` before `pnpm run deploy`.
 
 ### Game data (`src/game-data/*.ts`)
 
@@ -64,7 +69,7 @@ Node (version see `.nvmrc`), pnpm (version see `package.json` -> `packageManager
 ## Conventions
 
 - Import from `src/` via the `@/` alias.
-- Commits: `<type>: <description>` (`feat:`, `fix:`, `refactor:`, `chore:`, `test:`).
+- Commits: short imperative, sentence-case subject with no conventional-commit prefix (e.g. `Add CI workflow dependency audit`, ``Fix `GHSA-…` ``). Squash-merged PRs append `(#N)`. Renovate has `semanticCommits` disabled to match.
 - Add `$schema` to JSON/JSONC config files and a `# yaml-language-server: $schema=...` header to YAML files.
 - Don't change the responsive breakpoints (mobile <768px, tablet 768–1199px, desktop ≥1200px) without being asked.
 - No `console.*` / `debugger` (ESLint warns, so CI won't catch them). Never touch `node_modules/`, `dist/`, `coverage/`.

@@ -92,8 +92,8 @@ The app runs as a static site on Cloudflare Workers. Configuration is in `wrangl
 # Log in to Cloudflare
 pnpm wrangler login
 
-# Deploy
-pnpm deploy
+# Deploy (`run` is required: bare `pnpm deploy` is pnpm's built-in workspace deploy)
+pnpm run deploy
 
 # Or just preview locally
 pnpm wrangler dev --config wrangler.jsonc
