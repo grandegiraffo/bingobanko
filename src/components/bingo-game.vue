@@ -139,6 +139,8 @@ type ConfirmableAction = 'shuffle' | 'reset' | 'changeGame';
 
 const MAX_BOARD_SIZE = 15;
 const DEFAULT_GAME_ID = 'en-80s-action-tv-tropes';
+const DECEMBER_GAME_ID = 'en-xmas-tv-tropes';
+const DECEMBER_MONTH_INDEX = 11;
 const GAME_PARAM = 'g';
 const ORDER_PARAM = 'r';
 
@@ -191,7 +193,12 @@ const availableGames = computed(() =>
   Object.values(gamesById).sort((a, b) => a.name.localeCompare(b.name)),
 );
 
+const getSeasonalDefaultGameId = (date: Date = new Date()): GameId =>
+  date.getMonth() === DECEMBER_MONTH_INDEX ? DECEMBER_GAME_ID : DEFAULT_GAME_ID;
+
 const defaultGameId = computed(() => {
+  const seasonalGameId = getSeasonalDefaultGameId();
+  if (gamesById[seasonalGameId]) return seasonalGameId;
   if (gamesById[DEFAULT_GAME_ID]) return DEFAULT_GAME_ID;
   return availableGames.value[0]?.id ?? DEFAULT_GAME_ID;
 });
