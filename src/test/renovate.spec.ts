@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import renovate from '../../renovate.json';
+import renovate from '../../.github/renovate.json';
 import workspaceYaml from '../../pnpm-workspace.yaml?raw';
 
 function workspaceReleaseAge(): number {

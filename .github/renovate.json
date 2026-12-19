@@ -1,7 +1,9 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "description": "Weekly grouped updates, merged once CI passes. The age gate and its exemptions mirror minimumReleaseAge and minimumReleaseAgeExclude in pnpm-workspace.yaml (src/test/renovate.spec.ts checks). Renovate runs pnpm on the Node version in .nvmrc.",
-  "extends": ["config:recommended", "helpers:pinGitHubActionDigestsToSemver", "schedule:weekly"],
+  "description": "Grouped updates, merged once CI passes. The age gate and its exemptions mirror minimumReleaseAge and minimumReleaseAgeExclude in pnpm-workspace.yaml (src/test/renovate.spec.ts checks). Renovate runs pnpm on the Node version in .nvmrc.",
+  "timezone": "Europe/Copenhagen",
+  "schedule": ["* 2-5 * * 1,4"],
+  "extends": ["config:recommended", "helpers:pinGitHubActionDigestsToSemver"],
   "labels": ["dependencies"],
   "semanticCommits": "disabled",
   "rangeStrategy": "bump",
