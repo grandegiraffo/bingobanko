@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
 import BingoGame from './bingo-game.vue';
 import { i18n, setLocale } from '@/i18n';
@@ -9,6 +9,12 @@ describe('BingoGame', () => {
     if (typeof window !== 'undefined') {
       window.history.replaceState({}, '', window.location.pathname);
     }
+    // Pin a non-December date so the seasonal default game does not apply
+    vi.setSystemTime(new Date(2026, 5, 15));
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
   });
 
   type GameOption = {
@@ -19,6 +25,7 @@ describe('BingoGame', () => {
   const getVm = (wrapper: ReturnType<typeof mount>) => {
     return wrapper.vm as unknown as {
       DEFAULT_GAME_ID: string;
+      DECEMBER_GAME_ID: string;
       availableGames: GameOption[];
     };
   };
@@ -65,6 +72,55 @@ describe('BingoGame', () => {
     expect(selectElement.value).toBe(defaultGameId);
 
     expect(window.location.search.startsWith(`?g=${defaultGameId}&r=`)).toBe(true);
+  });
+
+  describe('seasonal default game', () => {
+    const getSelectedGameId = (wrapper: ReturnType<typeof mount>) => {
+      const selectElement = wrapper.find('#game-select').element;
+      if (!(selectElement instanceof HTMLSelectElement)) {
+        throw new Error('Expected game select to be an HTMLSelectElement');
+      }
+      return selectElement.value;
+    };
+
+    it('should have a DECEMBER_GAME_ID that actually exists in the games list', () => {
+      const vm = getVm(mountWithI18n());
+      expect(vm.availableGames.some((game) => game.id === vm.DECEMBER_GAME_ID)).toBe(true);
+    });
+
+    it.each([new Date(2026, 11, 1), new Date(2026, 11, 31, 23, 59)])(
+      'should default to DECEMBER_GAME_ID in December (%s)',
+      async (date) => {
+        vi.setSystemTime(date);
+        const wrapper = mountWithI18n();
+        await wrapper.vm.$nextTick();
+
+        const decemberGameId = getVm(wrapper).DECEMBER_GAME_ID;
+        expect(getSelectedGameId(wrapper)).toBe(decemberGameId);
+        expect(window.location.search.startsWith(`?g=${decemberGameId}&r=`)).toBe(true);
+      },
+    );
+
+    it.each([new Date(2026, 10, 30, 23, 59), new Date(2027, 0, 1)])(
+      'should default to DEFAULT_GAME_ID outside December (%s)',
+      async (date) => {
+        vi.setSystemTime(date);
+        const wrapper = mountWithI18n();
+        await wrapper.vm.$nextTick();
+
+        expect(getSelectedGameId(wrapper)).toBe(getVm(wrapper).DEFAULT_GAME_ID);
+      },
+    );
+
+    it('should keep the game from the URL in December', async () => {
+      vi.setSystemTime(new Date(2026, 11, 24));
+      const gameId = 'da-nordicnoir-tv-tropes';
+      window.history.replaceState({}, '', `${window.location.pathname}?g=${gameId}`);
+      const wrapper = mountWithI18n();
+      await wrapper.vm.$nextTick();
+
+      expect(getSelectedGameId(wrapper)).toBe(gameId);
+    });
   });
 
   it('should switch games via dropdown and update the URL g parameter', async () => {

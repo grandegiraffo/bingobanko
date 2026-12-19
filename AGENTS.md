@@ -50,7 +50,7 @@ Node is pinned in `.nvmrc` and `package.json` → `engines.node`; pnpm is pinned
 - Name files `<locale>-<slug>.ts` where the stem equals `GameId` (the loader falls back to the filename stem) and the prefix is `da-` or `en-`. **The `da-`/`en-` prefix drives the UI locale**: selecting a game calls `setLocale()` from the id prefix, overriding `?lang=`/`localStorage`. A missing prefix silently leaves the locale unchanged.
 - Each existing file holds **85 squares**; the board renders a random 15 (`MAX_BOARD_SIZE`). Square ids must be unique within a file (10-char ids from `short-unique-id`) — the shareable-order encoding rejects duplicates.
 - `BingoSquare = { id, title, description, category, marked }`, `category ∈ mainPlot | subPlot | character | visual | quote | meta` (each maps to a HugeIcons icon in `bingo-game.vue`). Data files use `BingoSquareTemplate` (no `marked`).
-- `DEFAULT_GAME_ID = 'en-80s-action-tv-tropes'` in `bingo-game.vue`.
+- `DEFAULT_GAME_ID = 'en-80s-action-tv-tropes'` in `bingo-game.vue`; in December (local time) the default is `DECEMBER_GAME_ID = 'en-xmas-tv-tropes'` instead. A valid `?g=` always wins. `bingo-game.spec.ts` pins a non-December date with `vi.setSystemTime` in `beforeEach`.
 
 ### URL state
 
