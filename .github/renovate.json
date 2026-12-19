@@ -8,6 +8,7 @@
   "semanticCommits": "disabled",
   "rangeStrategy": "bump",
   "minimumReleaseAge": "2881 minutes",
+  "osvVulnerabilityAlerts": true,
   "packageRules": [
     {
       "description": "Same exemptions as minimumReleaseAgeExclude in pnpm-workspace.yaml.",
