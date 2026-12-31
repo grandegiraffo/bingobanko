@@ -31,7 +31,7 @@ Node is pinned in `.nvmrc` and `package.json` → `engines.node`; pnpm is pinned
 
 ## Toolchain quirks
 
-- **`pnpm-workspace.yaml` exists but this is NOT a monorepo** (no `packages:`). It carries `minimumReleaseAge: 2881` (minutes): packages published in the last ~48h are refused by the installer, except those in `minimumReleaseAgeExclude` (`@cloudflare/*`, `miniflare`, `wrangler`, `workerd`). It also holds `allowBuilds`, `allowedDeprecatedVersions`, and security `overrides`. Adding a freshly published dependency will fail install; that is expected, not a bug.
+- **`pnpm-workspace.yaml` exists but this is NOT a monorepo** (no `packages:`). It carries `minimumReleaseAge: 2881` (minutes): packages published in the last ~48h are refused by the installer, except those in `minimumReleaseAgeExclude` (`@cloudflare/*`, `miniflare`, `wrangler`, `workerd`). It also holds `allowBuilds` and security `overrides`. Adding a freshly published dependency will fail install; that is expected, not a bug.
 - **Do not use `pnpm dlx` for wrangler in Cloudflare Workers Builds**: `dlx` installs outside the workspace, so `allowBuilds` in `pnpm-workspace.yaml` does not apply and pnpm 12 fails with `ERR_PNPM_IGNORED_BUILDS` (esbuild, workerd). Use the pinned devDependency through a package script or `pnpm exec wrangler …`.
 - **Vitest config lives inside `vite.config.ts`** (`test: { globals: true, environment: 'happy-dom' }`). There is no `vitest.config.ts`.
 - **ESLint config is TypeScript** (`eslint.config.ts`, flat config, loaded via jiti) and uses `recommendedTypeChecked` with `projectService` — new files must be covered by a tsconfig or linting errors out.
